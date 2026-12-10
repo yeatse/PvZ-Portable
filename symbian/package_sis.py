@@ -11,6 +11,7 @@ import binascii
 import hashlib
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -234,9 +235,36 @@ def compile_resources(
 
 
 
-def build_sis(entries: list[tuple[str, bytes, int]], compress_files: bool = True) -> bytes:
-    version = word(1) + word(0) + word(3)
-    date = half(2026) + struct.pack("<BB", 11, 7)
+def read_project_version(build_dir: Path) -> tuple[tuple[int, int, int], tuple[int, int, int]]:
+    """Return the SIS version and date from the ProjectVersion.h CMake generated.
+
+    The SIS version is major.minor of the git tag, with the commit count as
+    the build number so every commit on the branch installs as an upgrade.
+    """
+    header = build_dir / "ProjectVersion.h"
+    if not header.is_file():
+        raise FileNotFoundError(f"Missing {header}; configure the build first")
+    text = header.read_text()
+    tag = re.search(r'#define PVZP_VERSION "(\d+)(?:\.(\d+))?', text)
+    build = re.search(r"#define PVZP_BUILD_NUMBER (\d+)", text)
+    date = re.search(r'#define PVZP_COMMIT_DATE "(\d{4})-(\d{2})-(\d{2})"', text)
+    if tag is None or build is None:
+        raise ValueError(f"Cannot read the version from {header}")
+    version = (int(tag.group(1)), int(tag.group(2) or 0), int(build.group(1)))
+    # A build without git history has no commit date; the SIS needs one.
+    ymd = tuple(int(g) for g in date.groups()) if date else (2026, 1, 1)
+    return version, ymd
+
+
+def build_sis(
+    entries: list[tuple[str, bytes, int]],
+    version_numbers: tuple[int, int, int],
+    ymd: tuple[int, int, int],
+    compress_files: bool = True,
+) -> bytes:
+    version = b"".join(word(n) for n in version_numbers)
+    # SISDate stores the month from 0.
+    date = half(ymd[0]) + struct.pack("<BB", ymd[1] - 1, ymd[2])
     datetime = sis_field(8, sis_field(6, date) + sis_field(7, b"\x00\x00\x00"))
     vendor = "PvZ-Portable Symbian"
     app_name = "Plants vs. Zombies"
@@ -352,8 +380,9 @@ def main() -> int:
         ("!:\\resource\\apps\\pvz_portable.mif", mif_bytes, 0),
     ]
 
-    print(f"[sis] Packaging {len(entries)} files into {args.output}...")
-    sis_bytes = build_sis(entries, compress_files=True)
+    version, ymd = read_project_version(args.build_dir)
+    print(f"[sis] Packaging {len(entries)} files as version {'.'.join(map(str, version))} into {args.output}...")
+    sis_bytes = build_sis(entries, version, ymd, compress_files=True)
     args.output.write_bytes(sis_bytes)
     print(f"[sis] Wrote {args.output} ({len(sis_bytes) / 1024 / 1024:.2f} MiB)")
     return 0
