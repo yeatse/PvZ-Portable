@@ -6,6 +6,8 @@
   <a href="https://deepwiki.com/wszqkzqk/PvZ-Portable"><img src="https://deepwiki.com/badge.svg" alt="Ask DeepWiki"></a>
 </div>
 
+> **About this fork:** This repository maintains the Symbian port of PvZ-Portable for Nokia Belle FP2 phones (tested on the Nokia 808 PureView). Its [Releases](https://github.com/yeatse/PvZ-Portable/releases) contain only the Symbian SIS; see [Building for Symbian](symbian/README.md) for building and installing it. For every other platform, use the upstream [wszqkzqk/PvZ-Portable](https://github.com/wszqkzqk/PvZ-Portable) and its releases. The rest of this README is the upstream text.
+
 **PvZ-Portable** is a cross-platform, community-driven C++20 reimplementation of *Plants vs. Zombies: Game of the Year Edition*, built to bring an authentic recreation of the classic game to modern desktop, mobile, console, and web platforms.
 
 📦 **Native Builds:** Prebuilt packages for Windows, Linux, macOS, Android, iOS, and Nintendo Switch are available on the [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) page.
@@ -132,7 +134,7 @@ To self-host the WebAssembly build, download the WASM archive from [Releases](ht
 
 ### Symbian
 
-Download the SIS package from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) (or [build it from source](symbian/README.md)). Requires Nokia Belle FP2.
+Download the SIS package from [Releases](https://github.com/yeatse/PvZ-Portable/releases) (or [build it from source](symbian/README.md)). Requires Nokia Belle FP2.
 
 1. **Install the SIS** and note the drive you choose during installation (for example, mass memory `E:`).
 2. **Copy Game Assets:** Copy `main.pak` and the `properties/` folder into a `pvz` folder at the root of that drive, for example `E:\pvz\main.pak` and `E:\pvz\properties\`.
