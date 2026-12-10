@@ -20,12 +20,10 @@ jobs:
     name: Build for Symbian (Nokia Belle FP2)
     runs-on: ubuntu-24.04
     env:
-      # The SDL3 backend is built from this symbian-platform source commit,
-      # against the native SDK release. The commit only adds SDL3 backend
-      # source changes after the release.
+      # The native SDK release, and the symbian-platform source at the same
+      # tag for the SDL3 backend.
       SYMBIAN_PLATFORM_REPO: yeatse/symbian-platform
-      SYMBIAN_PLATFORM_COMMIT: 835794e90a8544da20dcd6effd6a2e997029fc95
-      SYMBIAN_SDK_RELEASE: v0.3.2
+      SYMBIAN_SDK_RELEASE: v0.3.3
     steps:
     - uses: actions/checkout@v6
       with:
@@ -36,7 +34,7 @@ jobs:
       uses: actions/checkout@v6
       with:
         repository: ${{ env.SYMBIAN_PLATFORM_REPO }}
-        ref: ${{ env.SYMBIAN_PLATFORM_COMMIT }}
+        ref: ${{ env.SYMBIAN_SDK_RELEASE }}
         path: symbian-platform
 
     - name: Install Build Tools

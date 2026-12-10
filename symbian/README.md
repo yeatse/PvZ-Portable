@@ -2,9 +2,9 @@
 
 The Symbian target uses the game's SDL3 code paths on the SDL3 backend from symbian-platform, which provides Window Server, EGL/GLES 2.0, DevSound, touch, the on-screen keyboard and the file system paths. It requires Nokia Belle FP2 on ARMv6 and has been tested on a Nokia 808 PureView and in EKA2L1 with its firmware. The low-memory mode is enabled by default for this target. The game is compiled as ARM code with VFPv2 instructions, which ARM11 phones support; configure with `-DSYMBIAN_TARGET_FPU=none` for software floating point.
 
-Install a [symbian-platform SDK](https://github.com/yeatse/symbian-platform/releases) 0.3.2 or later with the ARMv6 runtime, graphics and audio imports, portable PNG/JPEG/zlib, and the `symbian-native` and `rcomp` host tools. If the converter shipped with your SDK is older than your symbian-platform checkout, build it from the same sources and pass `-DSYMBIAN_NATIVE_CONVERTER=/path/to/symbian-native` when configuring.
+Install a [symbian-platform SDK](https://github.com/yeatse/symbian-platform/releases) 0.3.3 or later with the ARMv6 runtime, graphics and audio imports, portable PNG/JPEG/zlib, and the `symbian-native` and `rcomp` host tools. If the converter shipped with your SDK is older than your symbian-platform checkout, build it from the same sources and pass `-DSYMBIAN_NATIVE_CONVERTER=/path/to/symbian-native` when configuring.
 
-The build also needs a symbian-platform source checkout for the SDL3 backend. Pass it as `PVZP_SYMBIAN_PLATFORM_SOURCE_DIR`. The build downloads pinned SDL3, SDL3_mixer and libopenmpt sources and builds them statically.
+The build also needs a symbian-platform source checkout for the SDL3 backend, at the tag of your SDK release (for example `v0.3.3`). Pass it as `PVZP_SYMBIAN_PLATFORM_SOURCE_DIR`. The build downloads pinned SDL3, SDL3_mixer and libopenmpt sources and builds them statically.
 
 Put CMake, Ninja, and Python 3 on your PATH.
 
