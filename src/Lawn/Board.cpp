@@ -60,7 +60,6 @@
 #include "../PvzpLib/PvzpFoley.h"
 #include "Widget/SeedChooserScreen.h"
 #include "../PvzpLib/Attachment.h"
-#include "../PvzpLib/FilterEffect.h"
 #include "../PvzpLib/Reanimator.h"
 #include "widget/Dialog.h"
 #include "misc/MTRand.h"
@@ -279,7 +278,6 @@ void Board::DisposeBoard()
 		mCutScene->mResourceGroups.Release();
 #ifdef PVZP_LOW_MEMORY
 	ReanimatorFreeUnusedDefinitions();
-	FilterEffectDisposeForApp();
 	mApp->DiscardReloadableImageBits();
 #endif
 }
@@ -8487,7 +8485,7 @@ void Board::KeyChar(char theChar)
 
 	if (theChar == '%')
 	{
-		mApp->SwitchScreenMode(mApp->mIsWindowed, !mApp->Is3DAccelerated(), false);
+		mApp->SwitchScreenMode(!mApp->IsFullscreen(), !mApp->Is3DAccelerated(), false);
 	}
 	if (theChar == 'M')
 	{

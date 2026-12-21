@@ -54,7 +54,6 @@ namespace Sexy
 class WidgetManager;
 class GLInterface;
 class Image;
-class GLImage;
 class Widget;
 class SoundManager;
 class _Font;
@@ -196,7 +195,7 @@ public:
 	bool					mAllowMonitorPowersave;
 	bool					mFullScreenPageFlip;
 	bool					mTabletPC;
-	MemoryImageSet			mMemoryImageSet; // must outlive mGLInterface: ~GLImage -> RemoveMemoryImage()
+	MemoryImageSet			mMemoryImageSet; // must outlive mGLInterface: ~MemoryImage -> RemoveMemoryImage()
 	std::unique_ptr<GLInterface>	mGLInterface;
 	bool					mAlphaDisabled;
 	std::unique_ptr<SoundManager>	mSoundManager; // mMusicInterface must be destroyed before this
@@ -236,7 +235,6 @@ public:
 	int						mUpdateAppState;
 	int						mUpdateAppDepth;
 	double					mUpdateMultiplier;
-	bool					mPaused;
 	uint32_t				mLastDrawTick;
 	uint32_t				mNextDrawTick;
 
@@ -284,6 +282,8 @@ public:
 	uint32_t				mDemoRecordFileLimit;
 	size_t					mDemoPlayIndex; // -playnum: index into the timestamp/name-ordered recording list
 	double					mDemoPlaySpeed; // -playspeed: demo playback speed multiplier; 0 runs uncapped
+	bool					mDemoPlayPaused;
+	int						mDemoStepCountdown;
 	uint32_t				mDemoLastDrawTick;
 	Buffer					mDemoBuffer;
 	int						mLastDemoMouseX;
@@ -458,8 +458,8 @@ public:
 	void					SetCursor(int theCursorNum);
 	int						GetCursor();
 	void					EnableCustomCursors(bool enabled);
-	virtual GLImage*		GetImage(const std::string& theFileName, bool commitBits = true, uint32_t theAlphaComposeColor = 0xFFFFFF);
-	virtual SharedImageRef	SetSharedImage(const std::string& theFileName, const std::string& theVariant, GLImage* theImage, bool* isNew);
+	virtual MemoryImage*	GetImage(const std::string& theFileName, bool commitBits = true, uint32_t theAlphaComposeColor = 0xFFFFFF);
+	virtual SharedImageRef	SetSharedImage(const std::string& theFileName, const std::string& theVariant, MemoryImage* theImage, bool* isNew);
 	virtual SharedImageRef	GetSharedImage(const std::string& theFileName, const std::string& theVariant = "", bool* isNew = nullptr, uint32_t theAlphaComposeColor = 0xFFFFFF);
 
 	void					CleanSharedImages();
@@ -469,11 +469,11 @@ public:
 	void					PrecacheNative(MemoryImage* theImage);
 	void					SetCursorImage(int theCursorNum, Image* theImage);
 
-	GLImage*				CreateCrossfadeImage(Image* theImage1, const Rect& theRect1, Image* theImage2, const Rect& theRect2, double theFadeFactor);
+	MemoryImage*			CreateCrossfadeImage(Image* theImage1, const Rect& theRect1, Image* theImage2, const Rect& theRect2, double theFadeFactor);
 	void					ColorizeImage(Image* theImage, const Color& theColor);
-	GLImage*				CreateColorizedImage(Image* theImage, const Color& theColor);
-	GLImage*				CopyImage(Image* theImage, const Rect& theRect);
-	GLImage*				CopyImage(Image* theImage);
+	MemoryImage*			CreateColorizedImage(Image* theImage, const Color& theColor);
+	MemoryImage*			CopyImage(Image* theImage, const Rect& theRect);
+	MemoryImage*			CopyImage(Image* theImage);
 	void					MirrorImage(Image* theImage);
 	void					FlipImage(Image* theImage);
 	void					RotateImageHue(Sexy::MemoryImage *theImage, int theDelta);
@@ -488,6 +488,8 @@ public:
 	virtual void			SwitchScreenMode();
 	virtual void			SwitchScreenMode(bool wantWindowed);
 	virtual void			SwitchScreenMode(bool wantWindowed, bool is3d, bool force = false);
+	bool					IsFullscreen() const;
+	void					SetFullscreen(bool theFullscreen);
 	virtual void			SetAlphaDisabled(bool isDisabled);
 
 	virtual Dialog*			DoDialog(int theDialogId, bool isModal, const std::string& theDialogHeader, const std::string& theDialogLines, const std::string& theDialogFooter, int theButtonMode);
@@ -552,6 +554,8 @@ public:
 	void					WriteDemoBuffer();
 	bool					ReadDemoBuffer(std::string &theError);
 	void					SetDemoPlaySpeed(double theSpeed);
+	void					SetDemoPlayPaused(bool thePaused);
+	void					UpdateDemoWindowTitle();
 
 	// Registry access methods
 	bool					RegistryReadString(const std::string& theValueName, std::string* theString);

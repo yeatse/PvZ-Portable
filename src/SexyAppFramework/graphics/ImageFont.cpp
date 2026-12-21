@@ -28,7 +28,6 @@
 #include "SexyAppBase.h"
 #include "MemoryImage.h"
 #include "FileSystem.h"
-#include "graphics/GLImage.h"
 #include <algorithm>
 #include <mutex>
 #include <format>
@@ -139,14 +138,8 @@ FontLayer::FontLayer(const FontLayer& theFontLayer) :
 	mHeight(theFontLayer.mHeight),
 	mDefaultHeight(theFontLayer.mDefaultHeight),
 	mLineSpacingOffset(theFontLayer.mLineSpacingOffset),
-	mBaseOrder(theFontLayer.mBaseOrder),
-	// @Minerscale mUseAlphaCorrection wasn't initialised in the copy constructor causing UB
-	mUseAlphaCorrection(theFontLayer.mUseAlphaCorrection)
+	mBaseOrder(theFontLayer.mBaseOrder)
 {
-	for (auto anItr = theFontLayer.mCharDataMap.begin(); anItr != theFontLayer.mCharDataMap.end(); anItr++)
-	{
-		mCharDataMap.insert(CharDataMap::value_type(anItr->first, anItr->second));
-	}
 }
 
 CharData* FontLayer::GetCharData(char32_t theChar)
