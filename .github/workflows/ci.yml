@@ -23,7 +23,7 @@ jobs:
       # The native SDK release, and the symbian-platform source at the same
       # tag for the SDL3 backend.
       SYMBIAN_PLATFORM_REPO: yeatse/symbian-platform
-      SYMBIAN_SDK_RELEASE: v0.3.3
+      SYMBIAN_SDK_RELEASE: v0.3.6
     steps:
     - uses: actions/checkout@v6
       with:
