@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.12...4.0)
 
 project(pvz-portable LANGUAGES C CXX)
 
-include(CMake/ProjectVersion.cmake)
+include(cmake/ProjectVersion.cmake)
 
 option(BUILD_STATIC "Statically link dependencies for a standalone exe (Windows MinGW, Linux)" OFF)
 if(BUILD_STATIC)
@@ -130,7 +130,7 @@ else()
 	find_package(PNG REQUIRED)
 endif()
 if(EMSCRIPTEN AND PVZP_SDL3_MIXER_SOURCE_DIR)
-	include(CMake/EmscriptenSDL3.cmake)
+	include(cmake/EmscriptenSDL3.cmake)
 	add_subdirectory("${PVZP_SDL3_MIXER_SOURCE_DIR}" "${PROJECT_BINARY_DIR}/SDL3_mixer")
 else()
 	find_package(SDL3 3.2.12 CONFIG REQUIRED)
@@ -185,6 +185,7 @@ if(EMSCRIPTEN)
 	set(PVZP_WEB_STATIC_FILES
 		shell.js
 		zip.js
+		storage.js
 		manifest.webmanifest
 		icons/icon-192.png
 		icons/icon-512.png
@@ -224,7 +225,7 @@ if(EMSCRIPTEN)
 		"SHELL:-sGROWABLE_ARRAYBUFFERS=0"
 		"SHELL:-sFORCE_FILESYSTEM=1"
 		"SHELL:-sMODULARIZE=1"
-		"SHELL:-sEXPORT_NAME=createPvzModule"
+		"SHELL:-sEXPORT_NAME=createPvzpModule"
 		"SHELL:-sEXPORTED_RUNTIME_METHODS=[\"FS\",\"IDBFS\",\"callMain\",\"ccall\"]"
 		"SHELL:-sINVOKE_RUN=0"
 		"SHELL:-lidbfs.js"

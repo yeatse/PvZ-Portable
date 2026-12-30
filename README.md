@@ -54,7 +54,7 @@
 | **Haiku** | Executable dir (resources); per-user app-data (saves/caches) | Partially works (no music) |
 | **Android** | `Android/data/io.github.wszqkzqk.pvzportable/files/` | Fully supported |
 | **iOS / iPadOS** | App Documents directory (via iOS Files app / Finder) | Supported (sideload via unsigned IPA) |
-| **Web (WASM)** | Browser IndexedDB (saves); resources loaded locally at runtime | Fully supported (requires HTTP server) |
+| **Web (WASM)** | Browser IndexedDB (saves), OPFS (cached resources); resources loaded locally at runtime | Fully supported (requires HTTP server) |
 | **Nintendo Switch** | `sdmc:/switch/PvZPortable` | Works on real hardware (Kenji-NX crashes on boot) |
 | **Symbian** | `/pvz/` on the installation drive | Fully supported (requires Nokia Belle FP2) |
 
@@ -129,6 +129,7 @@ Download the unsigned IPA from [Releases](https://github.com/wszqkzqk/PvZ-Portab
 2. Load your game assets from either a ZIP archive or a folder containing `main.pak` and `properties/`, then click **Start Game**.
    - All assets are processed locally in your browser and are never uploaded to any server.
    - Saves are stored in browser IndexedDB; save import/export and `.dmo` replay recording/playback are available under **Advanced**.
+   - Loaded resources are cached in the browser (OPFS, where supported) so later visits are ready to play without re-importing. Importing a complete resource set replaces the previous one, partial imports merge into it, and **Clear Resources** clears it.
    - The player is an installable PWA (on HTTPS or `localhost`): the app shell is cached for offline use after the first load, and installing it or adding it to the home screen launches it without browser UI. On touch devices whose browser supports it, starting a game enters fullscreen and locks landscape; leaving fullscreen (from the in-game option, Alt+Enter, or ending the session) unlocks it.
 
 To self-host the WebAssembly build, download the WASM archive from [Releases](https://github.com/wszqkzqk/PvZ-Portable/releases) and serve it over HTTP (for example, `python3 -m http.server`). Opening the `.html` file directly via `file://` will not work due to browser security restrictions.
@@ -180,7 +181,8 @@ A second script `scripts/pvzp-user-converter.py` edits the **global user data**.
 # Overview of a profile
 python scripts/pvzp-user-converter.py info ~/.local/share/io.github.wszqkzqk/PvZPortable/userdata/user1.dat
 
-# Quick single-value edit (in place)
+# Read one stored value (omit the key to list all), or change one in place
+python scripts/pvzp-user-converter.py get user1.dat coins
 python scripts/pvzp-user-converter.py set user1.dat coins 99999
 
 # Full editing via YAML
